@@ -35,4 +35,12 @@ public class MedicineRequestDTO {
     private LocalDate expiryDate;
     @PositiveOrZero (message = "minimum stock can not be negative")
     private Long minStock;
+
+    @AssertTrue(message = "Minimum stock cannot be greater than stock")
+    public boolean isMinStockValid() {
+        if (stock == null || minStock == null) {
+            return true;
+        }
+        return minStock <= stock;
+    }
 }
