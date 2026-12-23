@@ -29,6 +29,12 @@ public class MedicineController {
         List<MedicineResponseDTO> medicines = medicineService.getAll();
         return ResponseEntity.status(HttpStatus.OK).body(medicines);
     }
+    @GetMapping("/search/{name}")
+    public ResponseEntity<List<MedicineResponseDTO>> searchByName(@PathVariable String name) {
+        List<MedicineResponseDTO> medicines = medicineService.searchByName(name);
+        return ResponseEntity.status(HttpStatus.OK).body(medicines);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<MedicineResponseDTO> getById(@PathVariable UUID id) {
         MedicineResponseDTO medicine = medicineService.getById(id);
@@ -45,6 +51,14 @@ public class MedicineController {
             @PathVariable UUID id,
             @Valid @RequestBody MedicineRequestDTO request) {
         MedicineResponseDTO updated = medicineService.update(id, request);
+        return ResponseEntity.status(HttpStatus.OK).body(updated);
+    }
+
+    @PatchMapping("/{id}/sell/{quantity}")
+    public ResponseEntity<MedicineResponseDTO> sell(
+            @PathVariable UUID id,
+            @PathVariable long quantity) {
+        MedicineResponseDTO updated = medicineService.sell(id, quantity);
         return ResponseEntity.status(HttpStatus.OK).body(updated);
     }
 }
