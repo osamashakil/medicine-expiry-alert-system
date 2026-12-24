@@ -53,7 +53,4 @@ public class AlertService {
         return new AlertSummaryDTO(expiringCount,expiredCount,lowStockCount);
 
     }
-
-
-
 }

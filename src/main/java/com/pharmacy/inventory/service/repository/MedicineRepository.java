@@ -12,6 +12,7 @@ import java.util.UUID;
 public interface MedicineRepository extends JpaRepository<Medicine, UUID> {
     // Checks if a medicine with the given batch number already exists
     boolean existsByBatchNumber(String batchNumber);
+
     // Fetches all active (non-deleted) medicines
     List<Medicine> findByDeletedFalse();
 

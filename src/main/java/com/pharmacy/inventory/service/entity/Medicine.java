@@ -1,19 +1,8 @@
 package com.pharmacy.inventory.service.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -63,7 +52,7 @@ public class Medicine {
     @Column(name = "minimum_stock")
     private Long minStock;
 
-    @Column(name = "expiry_Alert_Sent" )
+    @Column(name = "expiry_Alert_Sent")
     private boolean expiryAlertSent; // Prevents your app from sending the same WhatsApp/email alert every day once a batch enters the expiry window.
 
     @Column(name = "is_deleted", nullable = false, columnDefinition = "boolean default false")

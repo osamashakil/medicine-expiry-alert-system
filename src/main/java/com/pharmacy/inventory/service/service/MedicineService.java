@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -39,31 +38,33 @@ public class MedicineService {
 
         return medicineMapper.toResponseDTO(savedMedicine);
     }
+
     public void softDeleted(UUID id) {
         Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(()->new ResourceNotFoundException(
-                "Medicine not found with id " +id + "."
-        ));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Medicine not found with id " + id + "."
+                ));
         medicine.setDeleted(true);
         medicine.setDeletedAt(LocalDateTime.now());
         medicineRepository.save(medicine);
     }
-    public List<MedicineResponseDTO> getAll() {
-       List<Medicine> medicines = medicineRepository.findByDeletedFalse();
 
-       // Convert each active Medicine entity to a MedicineResponseDTO and collect into a list
-       return medicines.stream()
-               .map(medicineMapper::toResponseDTO)
-               .toList();
+    public List<MedicineResponseDTO> getAll() {
+        List<Medicine> medicines = medicineRepository.findByDeletedFalse();
+
+        // Convert each active Medicine entity to a MedicineResponseDTO and collect into a list
+        return medicines.stream()
+                .map(medicineMapper::toResponseDTO)
+                .toList();
     }
 
     public MedicineResponseDTO getById(UUID id) {
-       Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
-               .orElseThrow(()->new ResourceNotFoundException(
-               "Medicine not found with id: " + id + "."
-       ));
-       return medicineMapper.toResponseDTO(medicine);
-       }
+        Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Medicine not found with id: " + id + "."
+                ));
+        return medicineMapper.toResponseDTO(medicine);
+    }
 
     public List<MedicineResponseDTO> searchByName(String name) {
         if (name == null || name.isBlank()) {
@@ -76,55 +77,55 @@ public class MedicineService {
                 .toList();
     }
 
-       public MedicineResponseDTO update(UUID id, MedicineRequestDTO request) {
-           Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
-                   .orElseThrow(()->new ResourceNotFoundException(
-                   "Medicine not found with id " +id + "."
-           ));
+    public MedicineResponseDTO update(UUID id, MedicineRequestDTO request) {
+        Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Medicine not found with id " + id + "."
+                ));
 
-           // ensuring that database has unique batch number of each and every medicine.
-           if(!medicine.getBatchNumber().equals(request.getBatchNumber())
-                   && medicineRepository.existsByBatchNumber(request.getBatchNumber()))
-               throw new DuplicateResourceException( "Batch number already exists: " + request.getBatchNumber());
+        // ensuring that database has unique batch number of each and every medicine.
+        if (!medicine.getBatchNumber().equals(request.getBatchNumber())
+                && medicineRepository.existsByBatchNumber(request.getBatchNumber()))
+            throw new DuplicateResourceException("Batch number already exists: " + request.getBatchNumber());
 
-           // Allow stock to drop below minStock (down to 0) when selling; minStock is the low-stock alert threshold.
-           // Negative stock is already rejected by @PositiveOrZero on MedicineRequestDTO.
+        // Allow stock to drop below minStock (down to 0) when selling; minStock is the low-stock alert threshold.
+        // Negative stock is already rejected by @PositiveOrZero on MedicineRequestDTO.
 
-           // set updated value to medicine by using dto_mapper
-           medicine.setMedicineName(request.getMedicineName());
-           medicine.setDescription(request.getDescription());
-           medicine.setCategory(request.getCategory());
-           medicine.setStock(request.getStock());
-           medicine.setMinStock(request.getMinStock());
-           medicine.setBatchNumber(request.getBatchNumber());
-           medicine.setManufacturer(request.getManufacturer());
-           medicine.setExpiryDate(request.getExpiryDate());
+        // set updated value to medicine by using dto_mapper
+        medicine.setMedicineName(request.getMedicineName());
+        medicine.setDescription(request.getDescription());
+        medicine.setCategory(request.getCategory());
+        medicine.setStock(request.getStock());
+        medicine.setMinStock(request.getMinStock());
+        medicine.setBatchNumber(request.getBatchNumber());
+        medicine.setManufacturer(request.getManufacturer());
+        medicine.setExpiryDate(request.getExpiryDate());
 
-           //saving the updated value to the database
-           Medicine updated = medicineRepository.save(medicine);
-           return medicineMapper.toResponseDTO(updated);
-       }
+        //saving the updated value to the database
+        Medicine updated = medicineRepository.save(medicine);
+        return medicineMapper.toResponseDTO(updated);
+    }
 
-       @Transactional
-       public MedicineResponseDTO sell(UUID id, long quantity) {
-           if (quantity <= 0) {
-               throw new IllegalArgumentException("Sell quantity must be greater than 0.");
-           }
+    @Transactional
+    public MedicineResponseDTO sell(UUID id, long quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Sell quantity must be greater than 0.");
+        }
 
-           Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
-                   .orElseThrow(() -> new ResourceNotFoundException(
-                           "Medicine not found with id " + id + "."
-                   ));
+        Medicine medicine = medicineRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Medicine not found with id " + id + "."
+                ));
 
-           if (quantity > medicine.getStock()) {
-               throw new IllegalArgumentException(
-                       "Not sufficient stock to sell. Available stock: " + medicine.getStock()
-                               + ", requested quantity: " + quantity + "."
-               );
-           }
-           medicine.setStock(medicine.getStock() - quantity);
-           Medicine updated = medicineRepository.save(medicine);
-           return medicineMapper.toResponseDTO(updated);
-       }
+        if (quantity > medicine.getStock()) {
+            throw new IllegalArgumentException(
+                    "Not sufficient stock to sell. Available stock: " + medicine.getStock()
+                            + ", requested quantity: " + quantity + "."
+            );
+        }
+        medicine.setStock(medicine.getStock() - quantity);
+        Medicine updated = medicineRepository.save(medicine);
+        return medicineMapper.toResponseDTO(updated);
+    }
 
 }
